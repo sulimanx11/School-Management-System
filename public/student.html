@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Add Student</title>
+</head>
+<body>
+
+<h2>Add Student</h2>
+
+<form id="studentForm">
+    <input type="text" id="name" placeholder="Student Name" required><br><br>
+    <input type="text" id="className" placeholder="Class" required><br><br>
+    <input type="text" id="roll_no" placeholder="Roll No" required><br><br>
+    <input type="number" id="fee" placeholder="Fee" required><br><br>
+
+    <button type="submit">Add Student</button>
+</form>
+
+<p id="msg"></p>
+
+<script>
+document.getElementById("studentForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+
+    const data = {
+        name: document.getElementById("name").value,
+        className: document.getElementById("className").value,
+        roll_no: document.getElementById("roll_no").value,
+        fee: document.getElementById("fee").value
+    };
+
+    const res = await fetch("http://localhost:3000/add-student", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(data)
+    });
+
+    const result = await res.json();
+
+    document.getElementById("msg").innerText = result.message;
+});
+</script>
+
+</body>
+</html>

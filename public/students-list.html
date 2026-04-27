@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student List</title>
+</head>
+<body>
+
+<h2>📋 Students List</h2>
+
+<!-- 🔥 Add Student Button -->
+<a href="student.html">
+    <button style="margin-bottom:10px;">➕ Add Student</button>
+</a>
+
+<table border="1" id="table">
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Class</th>
+            <th>Roll No</th>
+            <th>Fee</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody id="tbody"></tbody>
+</table>
+
+<script>
+async function loadStudents() {
+    try {
+        const res = await fetch("http://localhost:3000/students");
+
+        if (!res.ok) {
+            throw new Error("Network response not ok");
+        }
+
+        const data = await res.json();
+        console.log("DATA:", data);
+
+        const tbody = document.getElementById("tbody");
+        tbody.innerHTML = "";
+
+        if (data.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6">No Students Found</td></tr>`;
+            return;
+        }
+
+        data.forEach(student => {
+            const row = document.createElement("tr");
+
+            row.innerHTML = `
+                <td>${student.id}</td>
+                <td>${student.name}</td>
+                <td>${student.class}</td>
+                <td>${student.roll_no}</td>
+                <td>${student.fee}</td>
+                <td>
+                    <button onclick="deleteStudent(${student.id})">Delete</button>
+                    <button onclick="editStudent(${student.id})">Edit</button>
+                </td>
+            `;
+
+            tbody.appendChild(row);
+        });
+
+    } catch (error) {
+        console.error("Error:", error);
+        document.getElementById("tbody").innerHTML =
+            `<tr><td colspan="6">Error loading data</td></tr>`;
+    }
+}
+
+loadStudents();
+
+// DELETE
+async function deleteStudent(id) {
+    await fetch(`http://localhost:3000/delete-student/${id}`, {
+        method: "DELETE"
+    });
+
+    loadStudents();
+}
+
+// EDIT
+async function editStudent(id) {
+    const name = prompt("Enter name:");
+    const className = prompt("Enter class:");
+    const roll_no = prompt("Enter roll no:");
+    const fee = prompt("Enter fee:");
+
+    await fetch(`http://localhost:3000/update-student/${id}`, {
+        method: "PUT",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            name,
+            className,
+            roll_no,
+            fee
+        })
+    });
+
+    loadStudents();
+}
+</script>
+
+</body>
+</html>
